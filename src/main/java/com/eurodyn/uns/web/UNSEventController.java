@@ -4,7 +4,6 @@ import com.eurodyn.uns.service.ServiceDispatcher;
 import com.eurodyn.uns.service.UserBasicAuthenticationService;
 import com.eurodyn.uns.service.impl.UserBasicAuthenticationServiceImpl;
 import com.eurodyn.uns.web.exceptions.EndpointCallException;
-import org.apache.commons.codec.binary.Hex;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,8 +15,6 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import javax.servlet.http.HttpServletRequest;
-import java.io.ByteArrayInputStream;
-import java.io.ObjectInputStream;
 import java.util.Vector;
 
 @Controller
@@ -64,8 +61,7 @@ public class UNSEventController {
         }
 
         // deserialize triples
-        ByteArrayInputStream in = new ByteArrayInputStream(Hex.decodeHex(triplesStr.toCharArray()));
-        Vector triples = (Vector) new ObjectInputStream(in).readObject();
+        Vector<?> triples = LegacyParameterReader.readTriples(triplesStr);
 
         initServiceDispatcher(username);
         String result = getServiceDispatcher().sendNotification(channel_id, triples);
@@ -112,8 +108,7 @@ public class UNSEventController {
         }
 
         // deserialize filters
-        ByteArrayInputStream in = new ByteArrayInputStream(Hex.decodeHex(filtersStr.toCharArray()));
-        Vector filters = (Vector) new ObjectInputStream(in).readObject();
+        Vector<?> filters = LegacyParameterReader.readFilters(filtersStr);
 
         initServiceDispatcher(username);
         String result = getServiceDispatcher().makeSubscription(channel_id, subscriberUserName, filters);

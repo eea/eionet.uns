@@ -30,6 +30,7 @@ import java.util.Map;
 import com.eurodyn.uns.model.Channel;
 import com.eurodyn.uns.model.ChannelMetadataElement;
 import com.eurodyn.uns.model.RDFThing;
+import com.eurodyn.uns.util.SafeHtml;
 import com.eurodyn.uns.util.rdf.FlResourcesProcessor;
 import com.eurodyn.uns.util.rdf.RdfContext;
 
@@ -84,16 +85,16 @@ public class GenericRenderer implements IRenderStrategy {
                         String value = (String) values.get(j);
                         if (i == 0 && j == 0) {
                             result.append("<span>");
-                            result.append(getLablel(property).toUpperCase()).append(": ");
+                            result.append(SafeHtml.text(getLablel(property).toUpperCase())).append(": ");
                             result.append("</span>");
-                            result.append("<a href=\"").append(subject).append("\" target=\"_blank\">").append(value).append("</a>\n");
+                            result.append(SafeHtml.link(subject, value)).append("\n");
                             result.append("\n");
                         } else if (value != null) {
                             result.append("<p>");
                             result.append("<span>");
-                            result.append(getLablel(property).toUpperCase()).append(": ");
+                            result.append(SafeHtml.text(getLablel(property).toUpperCase())).append(": ");
                             result.append("</span>");
-                            result.append(value);
+                            result.append(SafeHtml.text(value));
                             result.append("</p>\n");
                         }
                     }

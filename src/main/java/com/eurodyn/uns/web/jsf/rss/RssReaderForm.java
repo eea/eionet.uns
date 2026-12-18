@@ -20,6 +20,7 @@ import com.eurodyn.uns.model.ChannelMetadataElement;
 import com.eurodyn.uns.model.RDFThing;
 import com.eurodyn.uns.model.Subscription;
 import com.eurodyn.uns.service.facades.FeedFacade;
+import com.eurodyn.uns.util.SafeHtml;
 import com.eurodyn.uns.util.xml.TransformException;
 import com.eurodyn.uns.util.xml.XSLTransformer;
 import com.eurodyn.uns.web.jsf.BaseBean;
@@ -130,16 +131,16 @@ public class RssReaderForm extends BaseBean {
                 String value = (String) values.get(j);
                 if (i == 0) {
                     result.append("<span>");
-                    result.append(getLabel(property).toUpperCase()).append(": ");
+                    result.append(SafeHtml.text(getLabel(property).toUpperCase())).append(": ");
                     result.append("</span>");
-                    result.append("<a href=\"").append(subject).append("\" target=\"_blank\">").append(value).append("</a>\n");
+                    result.append(SafeHtml.link(subject, value)).append("\n");
                     result.append("\n");
                 } else if (value != null) {
                     result.append("<p>");
                     result.append("<span>");
-                    result.append(getLabel(property).toUpperCase()).append(": ");
+                    result.append(SafeHtml.text(getLabel(property).toUpperCase())).append(": ");
                     result.append("</span>");
-                    result.append(value);
+                    result.append(SafeHtml.text(value));
                     result.append("</p>\n");
                 }
             }
@@ -174,7 +175,7 @@ public class RssReaderForm extends BaseBean {
         rssChannel.addProperty(RSS.link, channel.getFeedUrl() != null ? channel.getFeedUrl() : "http://testChannel.com");
         rssChannel.addProperty(RSS.description, channel.getDescription());
 
-        Resource item = rdf.createResource(rdfThing.getExt_id(), ResourceFactory.createResource(rdfThing.getType()));
+        Resource item = rdf.createResource(SafeHtml.defuse(rdfThing.getExt_id()), ResourceFactory.createResource(rdfThing.getType()));
 
         Iterator iter = rdfThing.getMetadata().entrySet().iterator();
         while (iter.hasNext()) {
@@ -182,7 +183,7 @@ public class RssReaderForm extends BaseBean {
             String pred = (String) pairs2.getKey();
             ArrayList values = (ArrayList) pairs2.getValue();
             for (int i = 0; i < values.size(); i++) {
-                item.addProperty(ResourceFactory.createProperty(pred), (String) values.get(i));
+                item.addProperty(ResourceFactory.createProperty(pred), SafeHtml.defuse((String) values.get(i)));
             }
             //item.addProperty(ResourceFactory.createProperty((String) pairs2.getKey()), (String) pairs2.getValue());
         }

@@ -38,6 +38,7 @@ import org.xml.sax.InputSource;
 
 import com.eurodyn.uns.model.Channel;
 import com.eurodyn.uns.model.RDFThing;
+import com.eurodyn.uns.util.SafeHtml;
 import com.eurodyn.uns.util.URLReader;
 import com.eurodyn.uns.util.xml.XSLTransformer;
 import com.hp.hpl.jena.rdf.model.Model;
@@ -106,14 +107,14 @@ public class XslRenderer implements IRenderStrategy {
             while (it.hasNext()) {
                 Map.Entry pairs = (Map.Entry) it.next();
                 RDFThing rdfThing = (RDFThing) pairs.getValue();
-                Resource item = rdf.createResource(rdfThing.getExt_id(), ResourceFactory.createResource(rdfThing.getType()));
+                Resource item = rdf.createResource(SafeHtml.defuse(rdfThing.getExt_id()), ResourceFactory.createResource(rdfThing.getType()));
                 Iterator iter = rdfThing.getMetadata().entrySet().iterator();
                 while (iter.hasNext()) {
                     Map.Entry pairs2 = (Map.Entry) iter.next();
                     String pred = (String) pairs2.getKey();
                     ArrayList values = (ArrayList) pairs2.getValue();
                     for (int i = 0; i < values.size(); i++) {
-                        item.addProperty(ResourceFactory.createProperty(pred) , (String) values.get(i));
+                        item.addProperty(ResourceFactory.createProperty(pred) , SafeHtml.defuse((String) values.get(i)));
                     }
                 }
             }
