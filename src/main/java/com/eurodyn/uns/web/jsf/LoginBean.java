@@ -5,7 +5,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
-import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpSession;
 
@@ -13,6 +12,7 @@ import com.eurodyn.uns.model.DeliveryType;
 import com.eurodyn.uns.model.Subscription;
 import com.eurodyn.uns.model.User;
 import com.eurodyn.uns.service.facades.UserFacade;
+import com.eurodyn.uns.web.filters.DashboardCookie;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -42,24 +42,14 @@ public class LoginBean  {
             user = (User) session.getAttribute("user");
             try {
                 if (user == null) {
-                    Cookie[] c = request.getCookies();
-                    Integer userId = null;
-                    if (c != null) {
-                        for (int i = 0; i < c.length; i++) {
-                            if (c[i].getName().compareTo("unsDashboard") == 0) {
-                                userId = new Integer(c[i].getValue());
-                                break;
-                            }
-                        }
-                        if (userId != null && userId.intValue() != -1) {
-                            user = (new UserFacade()).findUser(userId);
-                            if(user != null){
-                                session.setAttribute("user", user);
-                            }
-                            
+                    // Only a cookie that this server signed is trusted, never a bare user id.
+                    Integer userId = DashboardCookie.readUserId(request);
+                    if (userId != null) {
+                        user = (new UserFacade()).findUser(userId);
+                        if (user != null) {
+                            session.setAttribute("user", user);
                         }
                     }
-
                 }
             } catch (Exception e) {
                 LOGGER.error("Error", e);

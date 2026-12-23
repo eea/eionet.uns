@@ -149,11 +149,11 @@ public class EionetCASFilter extends CASFilter {
         if (user == null || !user.getExternalId().equals(session.getAttribute(CAS_FILTER_USER)))
             user = userFacade.getUser((String) session.getAttribute(CAS_FILTER_USER), true);
 
-        String cookieId = UserFacade.hasPerm(user.getExternalId(), "/" + "xmlrpc", "x") ? "-1" : user.getId().toString();
-        Cookie cookie = new Cookie("unsDashboard", cookieId);
-        cookie.setMaxAge(30 * 24 * 60 * 60); // 30 days
-        cookie.setPath(request.getContextPath().equals("") ? "/" : request.getContextPath());
-        response.addCookie(cookie);
+        if (UserFacade.hasPerm(user.getExternalId(), "/" + "xmlrpc", "x")) {
+            DashboardCookie.remove(request, response);
+        } else {
+            DashboardCookie.attach(request, response, user.getId());
+        }
         user.setLoggedIn(true);
         request.getSession().setAttribute("user", user);
 
